@@ -855,6 +855,13 @@ fn flat_target(layout: ChannelLayout, sample: CSample) -> (ColorMode, ChannelLay
     (mode, target_layout, depth, csample)
 }
 
+/// Sets a document's EXIF and XMP from an opened file's, without the small pictures of the photo in
+/// them: they would show it uncropped and unpainted in every file saved from the document.
+pub(crate) fn set_camera_metadata(metadata: &mut photocraft_doc::Metadata, exif: Option<&[u8]>, xmp: Option<&str>) {
+    metadata.exif = exif.and_then(codecs::exif_without_previews).map(|exif| Arc::new(exif.into_owned()));
+    metadata.xmp = xmp.map(|xmp| codecs::xmp_without_previews(xmp).into());
+}
+
 /// The single-layer document of a flat image's pixels `s` and metadata: `shape` is its size, the
 /// layout it was decoded in (whether it has alpha) and the document's mode and depth. `extras` is
 /// the decoded image, for the channels of a TIFF's extra samples.
@@ -885,8 +892,7 @@ fn flat_document(
         warnings.extend(crate::tiff_layers::channels_from_extras(&mut doc, img));
     }
     doc.icc_profile = icc.map(Arc::new);
-    doc.metadata.exif = meta.exif.clone().map(Arc::new);
-    doc.metadata.xmp = meta.xmp.as_deref().map(Arc::from);
+    set_camera_metadata(&mut doc.metadata, meta.exif.as_deref(), meta.xmp.as_deref());
     doc.metadata.text = meta.text.clone();
     if let Some((x, y)) = meta.dpi {
         doc.resolution_dpi = x;
@@ -1099,8 +1105,7 @@ fn single_layer_document(
     };
     doc.layers.push(layer);
     doc.icc_profile = icc.map(Arc::new);
-    doc.metadata.exif = meta.exif.map(Arc::new);
-    doc.metadata.xmp = meta.xmp.map(Arc::from);
+    set_camera_metadata(&mut doc.metadata, meta.exif.as_deref(), meta.xmp.as_deref());
     doc.metadata.text = meta.text;
     if let Some((x, y)) = meta.dpi {
         doc.resolution_dpi = x;

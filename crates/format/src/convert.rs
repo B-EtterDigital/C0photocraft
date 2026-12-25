@@ -623,8 +623,9 @@ impl Loader<'_> {
         }
         let quick_mask = m.quick_mask.as_ref().map(|c| self.channel(c)).transpose()?;
         let mut md = Metadata {
-            xmp: m.metadata.xmp.as_deref().map(std::sync::Arc::from),
-            exif: self.opt_blob(&m.metadata.exif)?,
+            // A project saved before files were opened without them still holds the small pictures.
+            xmp: m.metadata.xmp.as_deref().map(|xmp| photocraft_codecs::xmp_without_previews(xmp).into()),
+            exif: self.opt_blob(&m.metadata.exif)?.and_then(|exif| Some(Arc::new(photocraft_codecs::exif_without_previews(&exif)?.into_owned()))),
             text: m.metadata.text.clone(),
             psd_resources: Vec::new(),
             psd_global_blocks: Vec::new(),

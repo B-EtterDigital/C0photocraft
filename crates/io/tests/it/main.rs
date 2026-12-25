@@ -37,6 +37,7 @@ mod large_files;
 mod large_psb;
 mod layer_labels;
 mod layer_xmp;
+mod metadata_previews;
 mod modes;
 mod multichannel;
 mod native_vector_preview;

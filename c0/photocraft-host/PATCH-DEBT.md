@@ -38,6 +38,11 @@ Only allowed to go down. Each line names the reason and whether it was offered u
 | `crates/ui-egui/src/canvas.rs` | 9 (2 replaced) | `MIN_FIT_SIDE` (100 pt) with its doc; `sync_view_to_document` applies a pending fit or fill only when the canvas is at least that wide and tall (upstream checks `rect.width() > 50.0` only) | A host view still laying out is a few dozen points tall; a fit taken then opened a large image at 0.1 % and it looked missing (register PF-15) | Not yet (a plain fix, worth offering) |
 | `crates/ui-egui/src/canvas/tests.rs` | 21 | test `a_pending_fit_waits_for_a_canvas_with_room` | Same | Not yet |
 | `crates/ui-egui/src/panels/panel_docking.rs` | 12 | `show` returns before drawing when the space left for the panels is not finite or has no width or height, through a new `has_room` | A window shorter than its bars, or a host page that hides the embedding frame, left the dock an empty area. The dock refused it and `show` put the refusal on the status line, where "docking geometry is not finite and bounded" stayed after the room came back (register PF-16) | Not yet (a plain fix, worth offering) |
+| `crates/codecs/src/lib.rs` | 2 | `mod previews;` and `pub use crate::previews::{exif_without_previews, xmp_without_previews};` | Declares our `codecs/src/previews.rs`: the small pictures of a photo inside its own metadata | Not yet (**upstream bug fix candidate**, beside #2147 and #2373) |
+| `crates/io/src/flat.rs` | 9 (4 replaced) | `set_camera_metadata` sets a document's EXIF and XMP without the small pictures; both flat imports call it | A photo that was cropped or painted over kept the uncut picture in its maker note and XMP, and the unlinked thumbnail's bytes, in every export and in the `.pcraft` | Not yet, same |
+| `crates/io/src/psd_import.rs` | 2 (2 replaced) | the same for the EXIF and XMP resources of an opened PSD | Same | Not yet, same |
+| `crates/format/src/convert.rs` | 3 (2 replaced) | the same for a `.pcraft` saved before this | Same | Not yet, same |
+| `crates/io/tests/it/main.rs` | 1 | `mod metadata_previews;` declares our test file | Same | Not yet, same |
 | `crates/ui-egui/src/panels/panel_docking/tests.rs` | 31 | test `no_room_for_the_dock_leaves_the_status_line_alone` | Same | Not yet |
 
 Carried from upstream PR storytold/photocraft#12515 (issue #7842, the web build could not paste an image from the system
@@ -73,7 +78,7 @@ Was 42 added lines in 12 files before the sessions requests (2026-10-13): +8 `en
 Was 40 added lines in 10 files before the `c0.*` requests (2026-10-13, +1 in `control.rs`, +1 in `lib.rs`, both new to the list).
 Was 25 added lines in 8 files before the toolbar and clone changes (2026-10-13): +3 in `web.rs`, +8 in `state.rs`, +4 in `panels.rs` (new to the list), and `retouch_ui.rs` (new to the list) with two lines replaced and none added.
 
-New files of ours (no debt): `crates/engine/src/c0_sessions.rs`, `crates/ui-egui/src/c0_sessions.rs`, `crates/ui-egui/src/c0_generative.rs`, `apps/photocraft-web/src/page_control.rs`,
+New files of ours (no debt): `crates/codecs/src/previews.rs`, `crates/io/tests/it/metadata_previews.rs`, `crates/engine/src/c0_sessions.rs`, `crates/ui-egui/src/c0_sessions.rs`, `crates/ui-egui/src/c0_generative.rs`, `apps/photocraft-web/src/page_control.rs`,
 `apps/photocraft-web/src/page_control/bridge.rs`, `crates/ui-egui/src/theme/host.rs`,
 `crates/ui-egui/src/panels/toolbar_float.rs`, `crates/ui-egui/tests/c0_*.rs`, `c0/photocraft-host/`.
 

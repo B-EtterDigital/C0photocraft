@@ -1181,8 +1181,8 @@ fn read_initial_metadata(
                 }
             }
             ids::ICC_PROFILE => doc.icc_profile = Some(Arc::new(resource.data.clone())),
-            ids::XMP => doc.metadata.xmp = Some(String::from_utf8_lossy(&resource.data).into()),
-            ids::EXIF => doc.metadata.exif = Some(Arc::new(resource.data.clone())),
+            ids::XMP => doc.metadata.xmp = Some(photocraft_codecs::xmp_without_previews(&String::from_utf8_lossy(&resource.data)).into()),
+            ids::EXIF => doc.metadata.exif = photocraft_codecs::exif_without_previews(&resource.data).map(|exif| Arc::new(exif.into_owned())),
             1032 => parse_guides(&resource.data, doc),
             ids::GLOBAL_ANGLE | ids::GLOBAL_ALTITUDE => {
                 if let Some(bytes) = resource.data.get(..4) {

@@ -25,6 +25,7 @@ mod image;
 mod lab;
 mod options;
 pub mod orientation;
+mod previews;
 pub mod resolution;
 pub mod source_settings;
 pub mod web;
@@ -52,6 +53,7 @@ pub use crate::options::{
     TiffCompression,
 };
 pub use crate::orientation::{OrientSteps, exif_orientation, upright_exif, upright_xmp};
+pub use crate::previews::{exif_without_previews, xmp_without_previews};
 pub use crate::resolution::{exif_resolution, export_exif, export_xmp, photoshop_resolution, xmp_resolution};
 pub use crate::source_settings::{WebpEncoding, jpeg_quality, webp_encoding};
 pub use half::f16;
